@@ -1,0 +1,16 @@
+# Compiled binaries and object files
+*.exe
+*.out
+*.o
+*.obj
+a.out
+
+# Debug symbols
+*.pdb
+*.dSYM/
+
+# Editor / OS junk
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
