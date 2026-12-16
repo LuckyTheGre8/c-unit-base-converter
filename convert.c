@@ -1,8 +1,16 @@
 #include<stdio.h>
 
-int main(int argc, char const *argv[])
+void print_banner(void)
 {
-    printf("Hello World");
-    
+    printf("+------------------------------------------+\n");
+    printf("|       UNIT & NUMBER-BASE CONVERTER       |\n");
+    printf("|    C / F  |  km / mi  |  DEC / BIN / HEX |\n");
+    printf("+------------------------------------------+\n\n");
+}
+
+int main()
+{
+    print_banner();
+
     return 0;
 }
