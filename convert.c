@@ -25,11 +25,18 @@ void print_menu(void)
     printf("+------------------------------------------+\n");
 }
 
+void clear_input(){
+    int ch;
+    while((ch = getchar()) != '\n' && ch != EOF){
+
+    }
+}
+
 int main()
 {
     print_banner();
     print_menu();
-    
+
 
     return 0;
 }
