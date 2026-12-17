@@ -306,3 +306,125 @@ base_status_t base_convert_string(const char *input, int from_base, int to_base,
     }
     return base_format_u64(mag, to_base, uppercase, buf, buf_size);
 }
+
+base_status_t base_format_binary_grouped(uint64_t value, int min_bits, int group_size,
+                                         char *buf, size_t buf_size) {
+    if (buf == NULL) {
+        return BASE_ERR_NULL_PTR;
+    }
+    if (buf_size < 2) {
+        return BASE_ERR_BUFFER_TOO_SMALL;
+    }
+
+    int bits = 1;
+    uint64_t tmp = value >> 1;
+    while (tmp > 0) {
+        bits++;
+        tmp >>= 1;
+    }
+    if (min_bits > bits) {
+        bits = min_bits;
+    }
+    if (bits > 64) {
+        bits = 64;
+    }
+    if (group_size > 1) {
+        int rem = bits % group_size;
+        if (rem != 0) {
+            bits += group_size - rem;
+        }
+        if (bits > 64) {
+            bits = 64;
+        }
+    }
+
+    size_t idx = 0;
+    for (int bit = bits - 1; bit >= 0; bit--) {
+        if (idx + 1 >= buf_size) {
+            return BASE_ERR_BUFFER_TOO_SMALL;
+        }
+        buf[idx++] = ((value >> bit) & 1ULL) ? '1' : '0';
+        if (group_size > 0 && bit > 0 && (bit % group_size) == 0) {
+            if (idx + 1 >= buf_size) {
+                return BASE_ERR_BUFFER_TOO_SMALL;
+            }
+            buf[idx++] = ' ';
+        }
+    }
+    buf[idx] = '\0';
+    return BASE_OK;
+}
+
+base_status_t base_format_twos_complement(int64_t value, int bit_width, int target_base,
+                                          bool uppercase, char *buf, size_t buf_size) {
+    if (buf == NULL) {
+        return BASE_ERR_NULL_PTR;
+    }
+    if (bit_width != 8 && bit_width != 16 && bit_width != 32 && bit_width != 64) {
+        return BASE_ERR_INVALID_WIDTH;
+    }
+    if (target_base != 2 && target_base != 8 && target_base != 16) {
+        return BASE_ERR_INVALID_BASE;
+    }
+
+    if (bit_width < 64) {
+        int64_t min_val = -(int64_t)(1ULL << (bit_width - 1));
+        int64_t max_val = (int64_t)((1ULL << (bit_width - 1)) - 1ULL);
+        if (value < min_val || value > max_val) {
+            return BASE_ERR_OVERFLOW;
+        }
+    }
+
+    uint64_t masked = (bit_width == 64)
+        ? (uint64_t)value
+        : (((uint64_t)value) & ((1ULL << bit_width) - 1ULL));
+
+    char raw[72];
+    base_status_t st = base_format_u64(masked, target_base, uppercase, raw, sizeof(raw));
+    if (st != BASE_OK) {
+        return st;
+    }
+
+    size_t target_digits = 0;
+    if (target_base == 2) {
+        target_digits = (size_t)bit_width;
+    } else if (target_base == 16) {
+        target_digits = (size_t)(bit_width / 4);
+    } else {
+        target_digits = (size_t)((bit_width + 2) / 3);
+    }
+
+    size_t raw_len = strlen(raw);
+    size_t pad = (raw_len < target_digits) ? (target_digits - raw_len) : 0;
+    if (pad + raw_len + 1 > buf_size) {
+        return BASE_ERR_BUFFER_TOO_SMALL;
+    }
+
+    for (size_t i = 0; i < pad; i++) {
+        buf[i] = '0';
+    }
+    memcpy(buf + pad, raw, raw_len + 1);
+    return BASE_OK;
+}
+
+base_status_t base_format_summary(uint64_t value, bool uppercase, base_summary_t *out_summary) {
+    if (out_summary == NULL) {
+        return BASE_ERR_NULL_PTR;
+    }
+
+    base_status_t st;
+    st = base_format_u64(value, 2, uppercase, out_summary->bin, sizeof(out_summary->bin));
+    if (st != BASE_OK) return st;
+
+    st = base_format_binary_grouped(value, 4, 4, out_summary->bin_grouped, sizeof(out_summary->bin_grouped));
+    if (st != BASE_OK) return st;
+
+    st = base_format_u64(value, 8, uppercase, out_summary->oct, sizeof(out_summary->oct));
+    if (st != BASE_OK) return st;
+
+    st = base_format_u64(value, 10, uppercase, out_summary->dec, sizeof(out_summary->dec));
+    if (st != BASE_OK) return st;
+
+    st = base_format_u64(value, 16, uppercase, out_summary->hex, sizeof(out_summary->hex));
+    return st;
+}
