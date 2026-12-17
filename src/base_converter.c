@@ -211,3 +211,98 @@ base_status_t base_parse_auto_u64(const char *input, uint64_t *out_value, int *o
     }
     return base_parse_u64(input, detected, out_value);
 }
+
+base_status_t base_format_u64(uint64_t value, int base, bool uppercase, char *buf, size_t buf_size) {
+    if (buf == NULL) {
+        return BASE_ERR_NULL_PTR;
+    }
+    if (!is_valid_base(base)) {
+        return BASE_ERR_INVALID_BASE;
+    }
+    if (buf_size < 2) {
+        return BASE_ERR_BUFFER_TOO_SMALL;
+    }
+
+    if (value == 0) {
+        buf[0] = '0';
+        buf[1] = '\0';
+        return BASE_OK;
+    }
+
+    char tmp[72];
+    size_t len = 0;
+    uint64_t ubase = (uint64_t)base;
+
+    while (value > 0) {
+        int rem = (int)(value % ubase);
+        tmp[len++] = base_digit_to_char(rem, uppercase);
+        value /= ubase;
+    }
+
+    if (len + 1 > buf_size) {
+        return BASE_ERR_BUFFER_TOO_SMALL;
+    }
+
+    for (size_t i = 0; i < len; i++) {
+        buf[i] = tmp[len - 1 - i];
+    }
+    buf[len] = '\0';
+    return BASE_OK;
+}
+
+base_status_t base_format_i64(int64_t value, int base, bool uppercase, char *buf, size_t buf_size) {
+    if (buf == NULL) {
+        return BASE_ERR_NULL_PTR;
+    }
+    if (!is_valid_base(base)) {
+        return BASE_ERR_INVALID_BASE;
+    }
+    if (buf_size < 2) {
+        return BASE_ERR_BUFFER_TOO_SMALL;
+    }
+
+    if (value >= 0) {
+        return base_format_u64((uint64_t)value, base, uppercase, buf, buf_size);
+    }
+
+    uint64_t mag = (value == INT64_MIN)
+        ? ((uint64_t)INT64_MAX + 1ULL)
+        : (uint64_t)(-value);
+
+    buf[0] = '-';
+    return base_format_u64(mag, base, uppercase, buf + 1, buf_size - 1);
+}
+
+base_status_t base_convert_string(const char *input, int from_base, int to_base,
+                                  bool uppercase, char *buf, size_t buf_size) {
+    if (input == NULL || buf == NULL) {
+        return BASE_ERR_NULL_PTR;
+    }
+    if (!is_valid_base(from_base) || !is_valid_base(to_base)) {
+        return BASE_ERR_INVALID_BASE;
+    }
+    if (buf_size < 2) {
+        return BASE_ERR_BUFFER_TOO_SMALL;
+    }
+
+    const char *p = skip_leading_ws(input);
+    bool negative = false;
+    if (*p == '-') {
+        negative = true;
+        p++;
+    } else if (*p == '+') {
+        p++;
+    }
+
+    uint64_t mag = 0;
+    base_status_t st = base_parse_u64(p, from_base, &mag);
+    if (st != BASE_OK) {
+        return st;
+    }
+
+    if (negative && mag > 0) {
+        buf[0] = '-';
+        return base_format_u64(mag, to_base, uppercase, buf + 1, buf_size - 1);
+    }
+    return base_format_u64(mag, to_base, uppercase, buf, buf_size);
+}
