@@ -31,6 +31,34 @@ static const unit_def_t g_units[] = {
     {UNIT_CAT_LENGTH, "AU", "Astronomical Unit", "au|astronomical_unit", 149597870700.0, 0.0},
     {UNIT_CAT_LENGTH, "ly", "Light-Year", "lightyear|light_year|light-year", 9.4607304725808e15, 0.0},
     {UNIT_CAT_LENGTH, "pc", "Parsec", "parsec|parsecs", 3.0856775814913673e16, 0.0},
+
+    /* Mass (base unit: kilogram) */
+    {UNIT_CAT_MASS, "ug", "Microgram", "microgram|micrograms", 1e-9, 0.0},
+    {UNIT_CAT_MASS, "mg", "Milligram", "milligram|milligrams", 1e-6, 0.0},
+    {UNIT_CAT_MASS, "g", "Gram", "gram|grams", 1e-3, 0.0},
+    {UNIT_CAT_MASS, "kg", "Kilogram", "kilogram|kilograms", 1.0, 0.0},
+    {UNIT_CAT_MASS, "t", "Metric Tonne", "tonne|tonnes|metric_ton", 1e3, 0.0},
+    {UNIT_CAT_MASS, "oz", "Ounce", "ounce|ounces", 0.028349523125, 0.0},
+    {UNIT_CAT_MASS, "lb", "Pound", "pound|pounds|lbs", 0.45359237, 0.0},
+    {UNIT_CAT_MASS, "u", "Atomic Mass Unit", "amu|dalton|da", 1.66053906660e-27, 0.0},
+
+    /* Time (base unit: second) */
+    {UNIT_CAT_TIME, "ns", "Nanosecond", "nanosecond|nanoseconds", 1e-9, 0.0},
+    {UNIT_CAT_TIME, "us", "Microsecond", "microsecond|microseconds", 1e-6, 0.0},
+    {UNIT_CAT_TIME, "ms", "Millisecond", "millisecond|milliseconds", 1e-3, 0.0},
+    {UNIT_CAT_TIME, "s", "Second", "sec|second|seconds", 1.0, 0.0},
+    {UNIT_CAT_TIME, "min", "Minute", "minute|minutes|mins", 60.0, 0.0},
+    {UNIT_CAT_TIME, "h", "Hour", "hr|hour|hours", 3600.0, 0.0},
+    {UNIT_CAT_TIME, "d", "Day", "day|days", 86400.0, 0.0},
+    {UNIT_CAT_TIME, "wk", "Week", "week|weeks", 604800.0, 0.0},
+    {UNIT_CAT_TIME, "yr", "Julian Year", "year|years", 31557600.0, 0.0},
+
+    /* Angle (base unit: radian) */
+    {UNIT_CAT_ANGLE, "rad", "Radian", "radian|radians", 1.0, 0.0},
+    {UNIT_CAT_ANGLE, "deg", "Degree", "degree|degrees", M_PI / 180.0, 0.0},
+    {UNIT_CAT_ANGLE, "grad", "Gradian", "gradian|gradians|gon", M_PI / 200.0, 0.0},
+    {UNIT_CAT_ANGLE, "arcmin", "Arcminute", "arcminute|arcminutes|moa", M_PI / 10800.0, 0.0},
+    {UNIT_CAT_ANGLE, "arcsec", "Arcsecond", "arcsecond|arcseconds", M_PI / 648000.0, 0.0},
 };
 
 static const size_t g_unit_count = sizeof(g_units) / sizeof(g_units[0]);
