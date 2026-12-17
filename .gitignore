@@ -3,7 +3,11 @@
 *.out
 *.o
 *.obj
+*.d
 a.out
+convert
+test_runner
+build/
 
 # Debug symbols
 *.pdb
@@ -14,3 +18,4 @@ a.out
 *.swp
 Thumbs.db
 .DS_Store
+
