@@ -59,6 +59,63 @@ static const unit_def_t g_units[] = {
     {UNIT_CAT_ANGLE, "grad", "Gradian", "gradian|gradians|gon", M_PI / 200.0, 0.0},
     {UNIT_CAT_ANGLE, "arcmin", "Arcminute", "arcminute|arcminutes|moa", M_PI / 10800.0, 0.0},
     {UNIT_CAT_ANGLE, "arcsec", "Arcsecond", "arcsecond|arcseconds", M_PI / 648000.0, 0.0},
+
+    /* Energy (base unit: joule) */
+    {UNIT_CAT_ENERGY, "eV", "Electronvolt", "electronvolt|electronvolts|ev", 1.602176634e-19, 0.0},
+    {UNIT_CAT_ENERGY, "keV", "Kiloelectronvolt", "kiloelectronvolt|kev", 1.602176634e-16, 0.0},
+    {UNIT_CAT_ENERGY, "MeV", "Megaelectronvolt", "megaelectronvolt|mev", 1.602176634e-13, 0.0},
+    {UNIT_CAT_ENERGY, "J", "Joule", "joule|joules", 1.0, 0.0},
+    {UNIT_CAT_ENERGY, "kJ", "Kilojoule", "kilojoule|kilojoules", 1e3, 0.0},
+    {UNIT_CAT_ENERGY, "MJ", "Megajoule", "megajoule|megajoules", 1e6, 0.0},
+    {UNIT_CAT_ENERGY, "cal", "Calorie", "calorie|calories", 4.184, 0.0},
+    {UNIT_CAT_ENERGY, "kcal", "Kilocalorie", "kilocalorie|kilocalories|Cal", 4184.0, 0.0},
+    {UNIT_CAT_ENERGY, "Wh", "Watt-hour", "watthour|watt-hour|watt_hour", 3600.0, 0.0},
+    {UNIT_CAT_ENERGY, "kWh", "Kilowatt-hour", "kilowatthour|kilowatt-hour", 3.6e6, 0.0},
+    {UNIT_CAT_ENERGY, "BTU", "British Thermal Unit", "btu", 1055.05585262, 0.0},
+
+    /* Pressure (base unit: pascal) */
+    {UNIT_CAT_PRESSURE, "Pa", "Pascal", "pascal|pascals", 1.0, 0.0},
+    {UNIT_CAT_PRESSURE, "kPa", "Kilopascal", "kilopascal|kilopascals", 1e3, 0.0},
+    {UNIT_CAT_PRESSURE, "MPa", "Megapascal", "megapascal|megapascals", 1e6, 0.0},
+    {UNIT_CAT_PRESSURE, "mbar", "Millibar", "millibar|hpa|hPa", 100.0, 0.0},
+    {UNIT_CAT_PRESSURE, "bar", "Bar", "bars", 1e5, 0.0},
+    {UNIT_CAT_PRESSURE, "atm", "Atmosphere", "atmosphere|atmospheres", 101325.0, 0.0},
+    {UNIT_CAT_PRESSURE, "mmHg", "Millimeter of Mercury", "torr|Torr|mmhg", 101325.0 / 760.0, 0.0},
+    {UNIT_CAT_PRESSURE, "psi", "Pounds per Square Inch", "lbf/in2", 6894.757293168361, 0.0},
+
+    /* Speed (base unit: meters per second) */
+    {UNIT_CAT_SPEED, "m/s", "Meters per Second", "mps", 1.0, 0.0},
+    {UNIT_CAT_SPEED, "km/h", "Kilometers per Hour", "kph|kmh|kmph", 1.0 / 3.6, 0.0},
+    {UNIT_CAT_SPEED, "mph", "Miles per Hour", "mi/h", 0.44704, 0.0},
+    {UNIT_CAT_SPEED, "ft/s", "Feet per Second", "fps", 0.3048, 0.0},
+    {UNIT_CAT_SPEED, "kn", "Knot", "kt|knot|knots", 1852.0 / 3600.0, 0.0},
+    {UNIT_CAT_SPEED, "c", "Speed of Light", "lightspeed|speed_of_light", 299792458.0, 0.0},
+
+    /* Power (base unit: watt) */
+    {UNIT_CAT_POWER, "W", "Watt", "watt|watts", 1.0, 0.0},
+    {UNIT_CAT_POWER, "kW", "Kilowatt", "kilowatt|kilowatts", 1e3, 0.0},
+    {UNIT_CAT_POWER, "MW", "Megawatt", "megawatt|megawatts", 1e6, 0.0},
+    {UNIT_CAT_POWER, "hp", "Horsepower", "horsepower", 745.6998715822702, 0.0},
+    {UNIT_CAT_POWER, "BTU/h", "BTU per Hour", "btuh|btu/h", 1055.05585262 / 3600.0, 0.0},
+
+    /* Frequency (base unit: hertz) */
+    {UNIT_CAT_FREQUENCY, "Hz", "Hertz", "hertz", 1.0, 0.0},
+    {UNIT_CAT_FREQUENCY, "kHz", "Kilohertz", "kilohertz", 1e3, 0.0},
+    {UNIT_CAT_FREQUENCY, "MHz", "Megahertz", "megahertz", 1e6, 0.0},
+    {UNIT_CAT_FREQUENCY, "GHz", "Gigahertz", "gigahertz", 1e9, 0.0},
+    {UNIT_CAT_FREQUENCY, "THz", "Terahertz", "terahertz", 1e12, 0.0},
+    {UNIT_CAT_FREQUENCY, "rpm", "Revolutions per Minute", "RPM", 1.0 / 60.0, 0.0},
+
+    /* Data / Information (base unit: byte) */
+    {UNIT_CAT_DATA, "b", "Bit", "bit|bits", 0.125, 0.0},
+    {UNIT_CAT_DATA, "B", "Byte", "byte|bytes", 1.0, 0.0},
+    {UNIT_CAT_DATA, "KB", "Kilobyte", "kilobyte|kilobytes", 1e3, 0.0},
+    {UNIT_CAT_DATA, "MB", "Megabyte", "megabyte|megabytes", 1e6, 0.0},
+    {UNIT_CAT_DATA, "GB", "Gigabyte", "gigabyte|gigabytes", 1e9, 0.0},
+    {UNIT_CAT_DATA, "TB", "Terabyte", "terabyte|terabytes", 1e12, 0.0},
+    {UNIT_CAT_DATA, "KiB", "Kibibyte", "kibibyte|kibibytes", 1024.0, 0.0},
+    {UNIT_CAT_DATA, "MiB", "Mebibyte", "mebibyte|mebibytes", 1048576.0, 0.0},
+    {UNIT_CAT_DATA, "GiB", "Gibibyte", "gibibyte|gibibytes", 1073741824.0, 0.0},
 };
 
 static const size_t g_unit_count = sizeof(g_units) / sizeof(g_units[0]);
