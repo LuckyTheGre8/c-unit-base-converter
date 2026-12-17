@@ -204,3 +204,208 @@ unit_status_t unit_convert_defs(double value, const unit_def_t *from, const unit
     *out_result = result;
     return UNIT_OK;
 }
+
+static int ascii_strcasecmp(const char *a, const char *b) {
+    while (*a != '\0' && *b != '\0') {
+        int ca = tolower((unsigned char)*a);
+        int cb = tolower((unsigned char)*b);
+        if (ca != cb) {
+            return ca - cb;
+        }
+        a++;
+        b++;
+    }
+    return tolower((unsigned char)*a) - tolower((unsigned char)*b);
+}
+
+static bool alias_list_matches(const char *aliases, const char *token, bool case_sensitive) {
+    if (aliases == NULL || token == NULL || *token == '\0') {
+        return false;
+    }
+    size_t tok_len = strlen(token);
+    const char *p = aliases;
+    while (*p != '\0') {
+        const char *sep = strchr(p, '|');
+        size_t seg_len = (sep != NULL) ? (size_t)(sep - p) : strlen(p);
+        if (seg_len == tok_len) {
+            bool match = true;
+            for (size_t i = 0; i < seg_len; i++) {
+                char a = p[i];
+                char b = token[i];
+                if (case_sensitive) {
+                    if (a != b) {
+                        match = false;
+                        break;
+                    }
+                } else {
+                    if (tolower((unsigned char)a) != tolower((unsigned char)b)) {
+                        match = false;
+                        break;
+                    }
+                }
+            }
+            if (match) {
+                return true;
+            }
+        }
+        if (sep == NULL) {
+            break;
+        }
+        p = sep + 1;
+    }
+    return false;
+}
+
+static bool trim_token(const char *input, char *out, size_t out_size) {
+    if (input == NULL || out == NULL || out_size == 0) {
+        return false;
+    }
+    while (*input != '\0' && isspace((unsigned char)*input)) {
+        input++;
+    }
+    size_t len = strlen(input);
+    while (len > 0 && isspace((unsigned char)input[len - 1])) {
+        len--;
+    }
+    if (len == 0 || len >= out_size) {
+        return false;
+    }
+    memcpy(out, input, len);
+    out[len] = '\0';
+    return true;
+}
+
+bool unit_find_category(const char *name, unit_category_t *out_category) {
+    char tok[64];
+    if (!trim_token(name, tok, sizeof(tok))) {
+        return false;
+    }
+    for (int c = 0; c < UNIT_CAT_COUNT; c++) {
+        const char *cat_name = unit_category_name((unit_category_t)c);
+        if (ascii_strcasecmp(tok, cat_name) == 0) {
+            if (out_category != NULL) {
+                *out_category = (unit_category_t)c;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+size_t unit_category_unit_count(unit_category_t category) {
+    if (category < 0 || category >= UNIT_CAT_COUNT) {
+        return 0;
+    }
+    size_t count = 0;
+    for (size_t i = 0; i < g_unit_count; i++) {
+        if (g_units[i].category == category) {
+            count++;
+        }
+    }
+    return count;
+}
+
+const unit_def_t *unit_get_in_category(unit_category_t category, size_t index) {
+    if (category < 0 || category >= UNIT_CAT_COUNT) {
+        return NULL;
+    }
+    size_t seen = 0;
+    for (size_t i = 0; i < g_unit_count; i++) {
+        if (g_units[i].category == category) {
+            if (seen == index) {
+                return &g_units[i];
+            }
+            seen++;
+        }
+    }
+    return NULL;
+}
+
+static bool unit_matches_token(const unit_def_t *u, const char *tok, int pass) {
+    switch (pass) {
+        case 0: return strcmp(u->symbol, tok) == 0;
+        case 1: return ascii_strcasecmp(u->symbol, tok) == 0;
+        case 2: return ascii_strcasecmp(u->name, tok) == 0;
+        case 3: return alias_list_matches(u->aliases, tok, true);
+        case 4: return alias_list_matches(u->aliases, tok, false);
+        default: return false;
+    }
+}
+
+const unit_def_t *unit_lookup(const char *token, int category_hint) {
+    char tok[64];
+    if (!trim_token(token, tok, sizeof(tok))) {
+        return NULL;
+    }
+
+    for (int pass = 0; pass < 5; pass++) {
+        for (size_t i = 0; i < g_unit_count; i++) {
+            if (category_hint >= 0 && category_hint < UNIT_CAT_COUNT &&
+                (int)g_units[i].category != category_hint) {
+                continue;
+            }
+            if (unit_matches_token(&g_units[i], tok, pass)) {
+                return &g_units[i];
+            }
+        }
+    }
+    return NULL;
+}
+
+unit_status_t unit_convert_by_symbol(double value, const char *from_sym, const char *to_sym,
+                                     double *out_result,
+                                     const unit_def_t **out_from_def,
+                                     const unit_def_t **out_to_def) {
+    if (from_sym == NULL || to_sym == NULL || out_result == NULL) {
+        return UNIT_ERR_NULL_PTR;
+    }
+
+    const unit_def_t *from = unit_lookup(from_sym, -1);
+    const unit_def_t *to = unit_lookup(to_sym, -1);
+
+    if (from == NULL || to == NULL) {
+        return UNIT_ERR_UNKNOWN_UNIT;
+    }
+
+    /* Disambiguate symbols that collide across case/category (e.g. 'c' vs 'C') */
+    if (from->category != to->category) {
+        const unit_def_t *alt_to = unit_lookup(to_sym, (int)from->category);
+        if (alt_to != NULL) {
+            to = alt_to;
+        } else {
+            const unit_def_t *alt_from = unit_lookup(from_sym, (int)to->category);
+            if (alt_from != NULL) {
+                from = alt_from;
+            }
+        }
+    }
+
+    if (out_from_def != NULL) {
+        *out_from_def = from;
+    }
+    if (out_to_def != NULL) {
+        *out_to_def = to;
+    }
+
+    return unit_convert_defs(value, from, to, out_result);
+}
+
+void unit_format_value(double value, char *buf, size_t buf_size) {
+    if (buf == NULL || buf_size == 0) {
+        return;
+    }
+    if (!isfinite(value)) {
+        snprintf(buf, buf_size, "NaN");
+        return;
+    }
+    if (fabs(value) < 1e-300) {
+        snprintf(buf, buf_size, "0");
+        return;
+    }
+    double abs_v = fabs(value);
+    if (abs_v >= 1e9 || abs_v < 1e-4) {
+        snprintf(buf, buf_size, "%.6e", value);
+    } else {
+        snprintf(buf, buf_size, "%.10g", value);
+    }
+}
